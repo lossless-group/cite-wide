@@ -39,6 +39,7 @@ const COMMAND_IDS = [
     'promote-to-canonical-source',
     'enrich-all-citations',
     'enrich-this-citation',
+    'copy-citation-for-this-note',
 ];
 
 function makePlugin(storedData: unknown = null): StubPlugin {
@@ -55,7 +56,7 @@ describe('plugin onload()', () => {
         const plugin = makePlugin();
         await plugin.onload();
         const ids = plugin.commands.map(c => c.id);
-        assert.equal(ids.length, 17);
+        assert.equal(ids.length, 18);
         assert.deepEqual([...ids].sort(), [...COMMAND_IDS].sort());
         for (const c of plugin.commands) assert.ok(c.name.trim(), `command ${c.id} has no name`);
     });
@@ -75,7 +76,8 @@ describe('plugin onload()', () => {
 
         const stored = makePlugin({ jinaApiKey: 'jina_test', citationsFolder: 'Refs', autoSaveUrlCitations: true });
         await stored.onload();
-        assert.deepEqual(stored.settings, { jinaApiKey: 'jina_test', citationsFolder: 'Refs', autoSaveUrlCitations: true });
+        // A data.json saved before the citation template existed gets the default.
+        assert.deepEqual(stored.settings, { jinaApiKey: 'jina_test', citationsFolder: 'Refs', autoSaveUrlCitations: true, citationTemplate: DEFAULT_SETTINGS.citationTemplate });
         assert.equal(stored.commands.length, COMMAND_IDS.length);
     });
 });

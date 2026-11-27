@@ -3,6 +3,7 @@
 import { requestUrl } from 'obsidian';
 import { asString, isRecord } from '../utils/coerce';
 import { formatCitationDate } from '../utils/citationDate';
+import { DEFAULT_CITATION_TEMPLATE, renderCitation } from '../utils/citationTemplate';
 
 export interface CitationData {
     title: string;
@@ -33,6 +34,7 @@ export interface UrlCitationResult {
 export class UrlCitationService {
     private jinaReaderUrl = 'https://r.jina.ai/';
     private jinaApiKey: string | null = null;
+    private citationTemplate = DEFAULT_CITATION_TEMPLATE;
 
     constructor() {
         // Reader API works without authentication but API key can avoid rate limits
@@ -232,30 +234,16 @@ export class UrlCitationService {
      * Format citation data into the required format
      */
     private formatCitation(data: CitationData, hexId: string): string {
-        const parts: string[] = [];
-        
-        // Add date if available
-        if (data.date) {
-            parts.push(data.date);
-        }
-        
-        // Add title and site name with URL
-        const title = data.title || 'Unknown Title';
-        const siteName = data.siteName || this.extractSiteNameFromUrl(data.url || '');
-        parts.push(`"[${title} | ${siteName}](${data.url || ''})"`);
-        
-        // Add author if available
-        if (data.author) {
-            parts.push(data.author);
-        }
-        
-        // Add site name with base URL
-        if (data.siteName) {
-            const siteUrl = this.getSiteUrl(data.url || '') || data.url || '';
-            parts.push(`[${data.siteName}](${siteUrl})`);
-        }
-        
-        return `[^${hexId}]: ${parts.join('. ')}.`;
+        const url = data.url || '';
+        const body = renderCitation(this.citationTemplate, {
+            title: data.title || 'Unknown Title',
+            url,
+            authors: data.author ? [data.author] : [],
+            date: data.date,
+            publisher: data.siteName || this.extractSiteNameFromUrl(url),
+            publisher_url: this.getSiteUrl(url) || undefined,
+        });
+        return `[^${hexId}]: ${body}`;
     }
 
     /**
@@ -323,6 +311,11 @@ export class UrlCitationService {
      */
     public setApiKey(apiKey: string): void {
         this.jinaApiKey = apiKey || null;
+    }
+
+    /** The template every extracted citation is written with. */
+    public setCitationTemplate(template: string): void {
+        this.citationTemplate = template.trim() ? template : DEFAULT_CITATION_TEMPLATE;
     }
 
     /**

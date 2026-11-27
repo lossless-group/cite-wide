@@ -124,6 +124,16 @@ Both share the same parser;
 
 ![Command: Extract Citation from URL](https://i.imgur.com/J6JZLNK.png)
 
+### Command: Copy citation for this note
+
+Open any source note (a book under `Sources/Books/`, a canonical source, a citation file) and run it. Cite Wide reads the note's frontmatter, writes the citation with your template, and copies it:
+
+```markdown
+2016. Helmer, Hamilton. "[7 Powers](https://7powers.com/)". Deep Strategy.
+```
+
+It reads `authors` (or `book_authors`, or `author`), `date_published` (or `date`, or `year_first_published`), `publisher` (or `source`), `publisher_url`, and `url` (falling back to `google_books_url`, `goodreads_url`, `open_library_url`, `amazon_url`).
+
 ### Command: Promote to canonical source
 
 Most citations are passing references. A few deserve to live on: the industry report everyone quotes, the book that frames the argument. **Promote to canonical source** gives those few a complete, reusable record in your Citations folder.
@@ -176,6 +186,24 @@ gh attestation verify main.js --repo lossless-group/cite-wide
 ```
 
 ## Configuration
+
+### Citation template
+
+Every citation line Cite Wide writes (URL extracts, saved citation files, **Copy citation for this note**) follows one template, set under **Settings → Cite Wide → Citation format**, with a live preview. The default:
+
+```text
+{date}. {authors}. "[{title}]({url})". [{publisher}]({publisher_url}).
+```
+
+| Token | Renders | Variants |
+|---|---|---|
+| `{date}` | `2016, Mar 01`, at the precision the source stated (`2016` stays `2016`) | `{date:MMMM D, YYYY}`, with `YYYY`, `MMMM`, `MMM`, `MM`, `DD`, `D` |
+| `{authors}` | `Helmer, Hamilton; Taleb, Nassim N.` | `{authors:givenName surName\|, }`: a shape from `surName`, `givenName`, `middleName`, `middleInitial`, `suffix`, then the separator after `\|` |
+| `{author}` | The first author only | Same as `{authors}` |
+| `{title}` `{subtitle}` `{url}` `{publisher}` `{publisher_url}` | The field | |
+| `{anything}` | Any other frontmatter field, like `{isbn_13}` | |
+
+Missing values leave no debris: a sentence whose values are all missing is dropped, and a link with no address becomes plain text. `2016. Helmer, Hamilton. "7 Powers".` is what a book with no url and no publisher gets.
 
 ### Citations Folder Setup
 

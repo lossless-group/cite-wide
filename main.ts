@@ -29,6 +29,7 @@ import {
 } from './src/services/canonicalSourceService';
 import type { BrandAssets, DirectFetchResult } from './src/services/directFetchService';
 import { isRecord } from './src/utils/coerce';
+import { citationFieldsFromFrontmatter, renderCitation } from './src/utils/citationTemplate';
 import { EnrichCitationsModal, EnrichProgressNotice } from './src/modals/EnrichCitationsModal';
 import { renderEnrichmentReport, type CitationPlan } from './src/services/enrichCitationsService';
 import {
@@ -56,6 +57,8 @@ export default class CiteWidePlugin extends Plugin {
         urlCitationService.setApiKey(this.settings.jinaApiKey);
         initializeCitationFileService(this.app);
         citationFileService.setCitationsFolder(this.settings.citationsFolder || 'Citations');
+        urlCitationService.setCitationTemplate(this.settings.citationTemplate);
+        citationFileService.setCitationTemplate(this.settings.citationTemplate);
         
         // Load CSS
         // this.loadStyles();
@@ -67,6 +70,7 @@ export default class CiteWidePlugin extends Plugin {
         this.registerUrlCitationCommands();
         this.registerCanonicalSourceCommands();
         this.registerEnrichCommands();
+        this.registerCopyCitationCommand();
         
         // Add settings tab
         this.addSettingTab(new CiteWideSettingTab(this.app, this));
@@ -735,6 +739,32 @@ export default class CiteWidePlugin extends Plugin {
                 working?.hide();
             }
         }).open();
+    }
+
+    /**
+     * "Copy citation for this note": the active note's frontmatter, written
+     * with the citation template. Made for source notes (a book under
+     * Sources/Books, a canonical source, a citation file), so a citation can
+     * be pasted wherever the source is used.
+     */
+    private registerCopyCitationCommand(): void {
+        this.addCommand({
+            id: 'copy-citation-for-this-note',
+            name: 'Copy citation for this note',
+            checkCallback: (checking: boolean) => {
+                const file = this.app.workspace.getActiveFile();
+                if (!(file instanceof TFile) || file.extension !== 'md') return false;
+                if (checking) return true;
+                const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
+                const fields = citationFieldsFromFrontmatter(isRecord(fm) ? fm : {}, file.basename);
+                const citation = renderCitation(this.settings.citationTemplate, fields);
+                void navigator.clipboard.writeText(citation).then(
+                    () => new Notice(`Copied: ${citation}`, 8000),
+                    () => new Notice('Cite Wide: could not write to the clipboard.'),
+                );
+                return true;
+            },
+        });
     }
 
     private registerEnrichCommands(): void {

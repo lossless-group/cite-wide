@@ -3,6 +3,7 @@ import { addFileLink, obsidianLinker } from '../utils/fileLinks';
 import { asNumber, asString, asStringArray, isRecord } from '../utils/coerce';
 import type { CitationData } from './urlCitationService';
 import { citationService, type CitationGroup } from './citationService';
+import { DEFAULT_CITATION_TEMPLATE, citationFieldsFromFrontmatter, renderCitation } from '../utils/citationTemplate';
 
 export interface SaveAllHexResult {
     saved: number;
@@ -28,6 +29,7 @@ export interface CitationMetadata {
 export class CitationFileService {
     private _app: App | null = null;
     private citationsFolder: string = 'Citations';
+    private citationTemplate = DEFAULT_CITATION_TEMPLATE;
 
     private get app(): App {
         if (!this._app) {
@@ -42,6 +44,11 @@ export class CitationFileService {
 
     public setCitationsFolder(folderPath: string): void {
         this.citationsFolder = folderPath;
+    }
+
+    /** The template saved citations are written back out with. */
+    public setCitationTemplate(template: string): void {
+        this.citationTemplate = template.trim() ? template : DEFAULT_CITATION_TEMPLATE;
     }
 
     public getCitationsFolder(): string {
@@ -189,8 +196,11 @@ export class CitationFileService {
     public getCitationText(hexId: string): string | null {
         const file = this.app.vault.getAbstractFileByPath(`${this.citationsFolder}/${hexId}.md`);
         if (!(file instanceof TFile)) return null;
-        const metadata = this.getCitationMetadata(file);
-        return metadata ? this.assembleCitationText(metadata) : null;
+        const fm = this.app.metadataCache.getFileCache(file)?.frontmatter;
+        if (!isRecord(fm) || !asString(fm['hexId'])) return null;
+        // The whole frontmatter, so a promoted citation's authors, publisher,
+        // and publisher_url reach the template, not just the light fields.
+        return `[^${hexId}]: ${renderCitation(this.citationTemplate, citationFieldsFromFrontmatter(fm))}`;
     }
 
     /**
@@ -277,26 +287,14 @@ export class CitationFileService {
      * Compose the footnote-formatted citation text from metadata.
      */
     public assembleCitationText(metadata: CitationMetadata): string {
-        const parts: string[] = [];
-
-        if (metadata.title && metadata.url) {
-            const domain = this.safeHostname(metadata.url) ?? 'Source';
-            parts.push(`"[${metadata.title} | ${domain}](${metadata.url})"`);
-        } else if (metadata.url) {
-            parts.push(`"${metadata.url}"`);
-        }
-
-        if (metadata.author) parts.push(`by ${metadata.author}`);
-        if (metadata.date) parts.push(metadata.date);
-
-        if (metadata.source && metadata.url) {
-            const urlDomain = this.safeHostname(metadata.url);
-            if (!urlDomain || metadata.source.toLowerCase() !== urlDomain.toLowerCase()) {
-                parts.push(`[${metadata.source}](https://${metadata.source})`);
-            }
-        }
-
-        return `[^${metadata.hexId}]: ${parts.join('. ')}.`;
+        const body = renderCitation(this.citationTemplate, {
+            title: metadata.title,
+            url: metadata.url,
+            authors: metadata.author ? [metadata.author] : [],
+            date: metadata.date,
+            publisher: metadata.source,
+        });
+        return `[^${metadata.hexId}]: ${body}`;
     }
 
     private async writeFrontmatter(file: TFile, metadata: CitationMetadata): Promise<void> {
