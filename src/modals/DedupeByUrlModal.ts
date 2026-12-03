@@ -23,7 +23,7 @@ export class DedupeByUrlModal extends Modal {
 
         const modalContainer = contentEl.closest('.modal-container');
         const modalContent = contentEl.closest('.modal-content');
-        if (modalContainer instanceof HTMLElement && modalContent instanceof HTMLElement) {
+        if (modalContainer?.instanceOf(HTMLElement) && modalContent?.instanceOf(HTMLElement)) {
             modalContainer.addClass('cite-wide-modal-container-wide');
             modalContent.addClass('cite-wide-modal-content-wide');
         }

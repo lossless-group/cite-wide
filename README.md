@@ -4,7 +4,7 @@
 
 An Obsidian plugin for rigorous, vault-wide citation management. Converts numeric footnotes into stable hex identifiers that survive reorderings, logs each citation into a per-citation file for Bases/Dataview queries, dedupes citations that point at the same URL, and parses pasted research output from Perplexity / Google AI / Claude into the same canonical format on the way in.
 
-> **New in 0.3.0:** every citation is visible to the plugin again (98% were being missed); **Promote to canonical source** keeps key sources (PDF + full text) in your vault; **Enrich citations** fills in authors, dates, publishers, and logos, with a review before every write; settings are searchable. Requires Obsidian 1.13 or later. [Release notes →](changelog/releases/0.3.0.md)
+> **New in 0.4.0:** write your own citation template, with a live preview, and **Copy citation for this note** from any book or source note. Requires Obsidian 1.13 or later. [Release notes →](changelog/releases/0.4.0.md)
 
 ![Cite Wide demo — pasting an LLM research dump and watching every numeric citation convert to a stable hex marker on insert](https://ik.imagekit.io/xvpgfijuw/Image-Gin/2026-05/2026-05-17_Cite-Wide-_Paste-LLM_11.19.51_PM_HU9D8KUp-.webp)
 
@@ -15,7 +15,8 @@ Cite Wide is part of a suite of plugins designed to help you build a robust, cit
 - **[Cite Wide](https://github.com/lossless-group/cite-wide)** - Vault-wide citation management
 - **[Image Gin](https://github.com/lossless-group/image-gin)** - Image generation and embedding for several Generative AI image generation services.
 - **[Perplexed](https://github.com/lossless-group/perplexed-plugin)** - Versatile prompt modal to query Perplexity AI or Perplexica, with additional API support in free form. Governs quality and consistency of AI responses.
-- **[Metafetch](https://github.com/lossless-group/metafetch)** - Pull OpenGraph metadata for a URL into note frontmatter via OpenGraph.io or Microlink.
+- **[Metafetch](https://github.com/lossless-group/metafetch)** - Pull OpenGraph metadata for a URL into note frontmatter via OpenGraph.io or Microlink, and book details from Open Library.
+- **[Stenographer](https://github.com/lossless-group/stenographer)** - Turn videos, podcasts and meetings into transcripts, and play them inside your notes.
 - **[Filestarter Kit](https://github.com/lossless-group/obsidian-plugin-starter)** - Clean, updated starter to clone with various common operations. Our favorite: YAML frontmatter templates and easy form inputs. Others: assemble table of contents, normalize whitespace.  Others are primarily there as examples of how to use the Obsidian API and build a plugin.
 
 [Content Farm](https://github.com/lossless-group/content-farm) is a loosely coupled monorepo, open source, and we operate an **[Open Project Board on GitHub](https://github.com/orgs/lossless-group/projects/2)** where you can request features, share ideas, track progress, and contribute. If you're not getting into the code, we recommend you install each plugin separately to avoid potential frustrations.
@@ -292,6 +293,13 @@ SORT author ASC, date DESC
 See `examples/dataview-citations-examples.md` for comprehensive Dataview query examples.
 
 # Releases
+
+**0.4.0** — 2026-12-02 · write your citations your way
+
+- One citation template in settings, with a live preview, used for every citation Cite Wide writes.
+- **Copy citation for this note** for any book, canonical source or citation file.
+- Building the source now gives the same `main.js` we release.
+- Full notes: [`changelog/releases/0.4.0.md`](changelog/releases/0.4.0.md).
 
 **0.3.2** — 2026-11-01 · docs only: the citation spec puts the publisher before the title and adds `Generated:` for tool-made citations. [Notes](changelog/releases/0.3.2.md).
 
