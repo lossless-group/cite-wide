@@ -4,7 +4,6 @@ import { builtinModules as builtins } from 'node:module';
 
 const banner = `/*
  * Cite Wide
- * Generated: ${new Date().toISOString()}
  * Build: ${process.env.NODE_ENV || 'development'}
  */`;
 
